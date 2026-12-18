@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.inhabas.api.auth.domain.error.businessException.NotFoundException;
 
 @Service
@@ -25,25 +26,12 @@ public class CalendarEventService {
 
   @Transactional
   public Long create(EventRequest request) {
-    CalendarEvent event =
-        new CalendarEvent(
-            request.name(),
-            request.startsAt(),
-            request.location(),
-            request.category(),
-            request.description());
-    return repository.save(event).getId();
+    return repository.save(new CalendarEvent(request)).getId();
   }
 
   @Transactional
   public void update(Long id, EventRequest request) {
-    findEvent(id)
-        .update(
-            request.name(),
-            request.startsAt(),
-            request.location(),
-            request.category(),
-            request.description());
+    findEvent(id).update(request);
   }
 
   @Transactional
@@ -57,8 +45,18 @@ public class CalendarEventService {
 
   public Detail detail(Long id) {
     CalendarEvent event = findEvent(id);
-    return new Detail(event.getStartsAt(), event.getLocation(), event.getDescription());
+    return new Detail(
+        event.getStartsAt(),
+        event.getEndsAt(),
+        event.isAllDay(),
+        event.getLocation(),
+        event.getDescription());
   }
 
-  public record Detail(LocalDateTime startsAt, String location, String description) {}
+  public record Detail(
+      @JsonFormat(shape = JsonFormat.Shape.STRING) LocalDateTime startsAt,
+      @JsonFormat(shape = JsonFormat.Shape.STRING) LocalDateTime endsAt,
+      boolean allDay,
+      String location,
+      String description) {}
 }
