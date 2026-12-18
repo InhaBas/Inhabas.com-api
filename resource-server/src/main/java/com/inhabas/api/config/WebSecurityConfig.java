@@ -60,6 +60,7 @@ public class WebSecurityConfig {
   private static final String[] AUTH_WHITELIST_CLUB_ACTIVITY = {
     "/club/activity/**", "/club/activities"
   };
+  private static final String[] AUTH_WHITELIST_EVENTS = {"/events", "/events/{id}"};
   private static final String[] AUTH_WHITELIST_NORMAL_BOARD = {"/board/count"};
 
   private static final String[] AUTH_WHITELIST_PROJECT_BOARD = {"/project/count"};
@@ -97,6 +98,10 @@ public class WebSecurityConfig {
         skipPaths.add(new CustomRequestMatcher(path, "GET"));
       }
 
+      for (String path : AUTH_WHITELIST_EVENTS) {
+        skipPaths.add(new CustomRequestMatcher(path, "GET"));
+      }
+
       for (String path : AUTH_WHITELIST_TOKEN) {
         skipPaths.add(new CustomRequestMatcher(path, "POST"));
       }
@@ -130,6 +135,10 @@ public class WebSecurityConfig {
                   authorize
                       .requestMatchers(CorsUtils::isPreFlightRequest)
                       .permitAll()
+                      .requestMatchers(HttpMethod.GET, AUTH_WHITELIST_EVENTS)
+                      .permitAll()
+                      .requestMatchers(AUTH_WHITELIST_EVENTS)
+                      .hasAnyRole(SECRETARY.toString(), EXECUTIVES.toString())
                       .requestMatchers(HttpMethod.GET, AUTH_WHITELIST_POLICY)
                       .permitAll()
                       .requestMatchers(HttpMethod.GET, AUTH_WHITELIST_SIGNUP)
