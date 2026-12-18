@@ -116,7 +116,81 @@ class CalendarEventIntegrationTest {
 
   private CalendarEvent save(String name, LocalDateTime time) {
     return repository.save(
-        new CalendarEvent(name, time, "Room A", EventCategory.STUDY, "Bring a laptop"));
+        new CalendarEvent(
+            new EventRequest(
+                name, time, null, false, "Room A", EventCategory.STUDY, "Bring a laptop")));
+  }
+
+  private String period(String start, String end, boolean allDay) {
+    return """
+        {"name":"MT","category":"SOCIAL","startsAt":"%s","endsAt":%s,"allDay":%s}
+        """
+        .formatted(start, end == null ? "null" : "\"" + end + "\"", allDay);
+  }
+
+  @Test
+  void intervalSpansYearAndCanBeChangedToOneAllDayEvent() throws Exception {
+    String auth = bearer("EXECUTIVES");
+    String id =
+        mvc.perform(
+                post("/events")
+                    .header("Authorization", auth)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(period("2026-12-30T14:00:00", "2027-01-02T12:00:00", false)))
+            .andExpect(status().isCreated())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    for (String month : new String[] {"2026-12", "2027-01"}) {
+      mvc.perform(get("/events").param("month", month))
+          .andExpect(jsonPath("$.length()").value(1))
+          .andExpect(jsonPath("$[0].allDay").value(false))
+          .andExpect(jsonPath("$[0].endsAt").value("2027-01-02T12:00:00"));
+    }
+    mvc.perform(
+            put("/events/" + id)
+                .header("Authorization", auth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(period("2026-12-31T00:00:00", null, true)))
+        .andExpect(status().isNoContent());
+    mvc.perform(get("/events/" + id))
+        .andExpect(jsonPath("$.allDay").value(true))
+        .andExpect(jsonPath("$.endsAt").value("2027-01-01T00:00:00"));
+    mvc.perform(get("/events?month=2027-01")).andExpect(jsonPath("$.length()").value(0));
+  }
+
+  @Test
+  void allDayEventCoveringEntireMonthAppearsOnce() throws Exception {
+    mvc.perform(
+            post("/events")
+                .header("Authorization", bearer("SECRETARY"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(period("2024-01-30T00:00:00", "2024-03-02T00:00:00", true)))
+        .andExpect(status().isCreated());
+    mvc.perform(get("/events?requestDay=2024-02-29"))
+        .andExpect(jsonPath("$.length()").value(1))
+        .andExpect(jsonPath("$[0].allDay").value(true))
+        .andExpect(jsonPath("$[0].startsAt").value("2024-01-30T00:00:00"));
+  }
+
+  @Test
+  void rejectsInvalidIntervals() throws Exception {
+    String auth = bearer("SECRETARY");
+    String midnight = "2026-12-18T00:00:00";
+    String noon = "2026-12-18T12:00:00";
+    for (String body :
+        java.util.List.of(
+            period(midnight, midnight, false),
+            period(noon, midnight, false),
+            period(noon, null, true),
+            period(midnight, noon, true))) {
+      mvc.perform(
+              post("/events")
+                  .header("Authorization", auth)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(body))
+          .andExpect(status().isBadRequest());
+    }
   }
 
   @Test
