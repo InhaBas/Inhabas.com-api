@@ -24,7 +24,7 @@
 
 | 구분 | 기술 |
 |------|------|
-| Language | Java 17 |
+| Language | Java 21 |
 | Framework | Spring Boot 3.5.7 |
 | ORM | Spring Data JPA, QueryDSL 5.1.0 |
 | Security | Spring Security, OAuth2 Client, JWT (jjwt 0.11.2) |
@@ -126,7 +126,7 @@ com.inhabas.api/
 
 ### 사전 요구사항
 
-- JDK 17
+- JDK 21
 - IntelliJ IDEA (권장 IDE)
 - Git
 
