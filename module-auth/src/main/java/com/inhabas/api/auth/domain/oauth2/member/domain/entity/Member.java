@@ -155,10 +155,6 @@ public class Member {
     this.picture = picture;
   }
 
-  public void setEmail(String email) {
-    this.email = new Email(email);
-  }
-
   public void setSchoolInformation(SchoolInformation schoolInformation) {
     this.schoolInformation = schoolInformation;
   }
