@@ -15,7 +15,7 @@
 9. [코드 스타일](#9-코드-스타일)
 10. [테스트](#10-테스트)
 11. [주요 GitHub Secrets](#11-주요-github-secrets)
-12. [모니터링](#12-모니터링)
+12. [API 문서](#12-api-문서)
 13. [자주 겪는 문제와 해결법](#13-자주-겪는-문제와-해결법)
 
 ---
@@ -67,7 +67,7 @@ resource-server
 - `bootJar`는 비활성화, `jar`만 생성 (라이브러리 모듈)
 
 **`module-fileStorage`**
-- AWS S3 파일 업로드/삭제 서비스 (`S3Service`, `S3ServiceImpl`)
+- AWS S3 파일 업로드/다운로드/삭제 서비스 (`S3Service`, `S3ServiceImpl`)
 - `bootJar`는 비활성화, `jar`만 생성
 
 **`resource-server`**
@@ -75,7 +75,7 @@ resource-server
 - 모든 REST API 컨트롤러 (`web/` 패키지)
 - 도메인 비즈니스 로직 (`domain/` 패키지)
 - 보안 설정 (`WebSecurityConfig`)
-- Swagger, Actuator 설정
+- Swagger 설정
 
 ### `resource-server` 내부 패키지 구조
 
@@ -85,6 +85,7 @@ com.inhabas.api/
 ├── domain/
 │   ├── board/          ← 게시판 공통
 │   ├── budget/         ← 회계 내역, 예산지원 신청
+│   ├── calendar/       ← 행사 캘린더
 │   ├── club/           ← 동아리 활동, 연혁
 │   ├── comment/        ← 댓글, 대댓글
 │   ├── file/           ← 첨부파일
@@ -100,6 +101,7 @@ com.inhabas.api/
 │   └── signUpSchedule/ ← 가입 신청 기간 관리
 ├── global/
 │   ├── dto/            ← 공통 DTO (페이지네이션 등)
+│   ├── swagger/        ← Swagger 공통 응답 어노테이션
 │   └── util/           ← 파일 분류, 문자열 유틸
 └── web/
     ├── argumentResolver/   ← @Authenticated (현재 로그인 회원 주입)
@@ -108,7 +110,7 @@ com.inhabas.api/
     └── *Controller.java    ← 각 도메인 컨트롤러
 ```
 
-각 도메인 패키지는 다음 패턴을 따릅니다.
+각 도메인 패키지는 다음 패턴을 따릅니다. (`calendar`는 예외로, 하위 패키지와 Service 인터페이스 없이 구성되어 있습니다.)
 
 ```
 {domain}/
@@ -165,10 +167,14 @@ com.inhabas.api/
 
 ### QueryDSL Q클래스 생성 정리
 
+Q클래스는 각 모듈의 `build/generated/sources/annotationProcessor/` 아래에 생성되며, `clean`으로 삭제됩니다.
+
 ```bash
-# resource-server의 생성된 Q클래스 삭제
-./gradlew :resource-server:cleanGeneratedDir
+# 생성된 Q클래스를 포함한 빌드 결과물 삭제
+./gradlew clean
 ```
+
+> `:resource-server:cleanGeneratedDir`는 `src/main/generated`만 삭제하므로 위 경로의 Q클래스는 지워지지 않습니다.
 
 ### JAR 위치
 
@@ -201,6 +207,7 @@ resource-server/build/libs/resource-server-0.0.1-SNAPSHOT.jar
 | `prod2` | 운영 서버 그린 | 8081 |
 | `test` | 단위 테스트 (H2) | - |
 | `integration_test` | 통합 테스트 (H2) | - |
+| `default_mvc_test`, `no_security_mvc_test` | MVC 테스트 (시큐리티 포함 / 제외) | - |
 
 ---
 
@@ -220,8 +227,8 @@ resource-server/build/libs/resource-server-0.0.1-SNAPSHOT.jar
 PR 작성 → gradle-build + spotless-check (자동) → 리뷰 → main merge
     → deploy-production 자동 실행
     1. Gradle 빌드 (테스트 포함)
-    2. Docker 이미지 빌드 & Docker Hub push (linux/arm64)
-    3. docker-compose.yml을 EC2 운영 서버로 SCP 전송
+    2. docker-compose.yml을 EC2 운영 서버로 SCP 전송
+    3. Docker 이미지 빌드 & Docker Hub push (linux/arm64)
     4. EC2에서 deploy.sh 실행 (블루/그린 전환)
 ```
 
@@ -264,14 +271,15 @@ networks:
 | `scholarshipHistory` | `ScholarshipHistoryController` | 장학회 연혁 |
 | `comment` | `CommentController` | 댓글/대댓글 |
 | `member` | `MemberController` | 회원 관리 (승인, 역할 변경) |
-| `myInfo` | `MyInfoController` | 내 정보 조회/수정, 이름 변경 요청 |
+| `myInfo` | `MyInfoController` | 내 정보 조회/수정, 이름 변경 요청, 회원 탈퇴 |
 | `budget` | `BudgetHistoryController`, `BudgetApplicationController` | 회계 내역, 예산지원 신청 |
 | `signUp` | `SignUpController` | 회원가입 프로세스 |
 | `signUpSchedule` | `SignUpScheduleController` | 가입 신청 기간 설정 |
+| `calendar` | `CalendarEventController` | 행사 캘린더 ([상세 문서](docs/back-end/calendar.md)) |
 | `club` | `ClubActivityController`, `ClubHistoryController` | 동아리 활동, 연혁 |
 | `menu` | `MenuController` | 메뉴 목록 |
 | `policy` | `PolicyTermController` | 동아리 정책 문서 |
-| `file` | `FileController` | 파일 다운로드/삭제 |
+| `file` | `FileController` | 게시판 첨부파일 업로드 |
 
 ### 공통 패턴
 
@@ -304,7 +312,7 @@ public ResponseEntity<?> getMyInfo(@Authenticated Long memberId) { ... }
 
 로그인 흐름:
 ```
-클라이언트 → /oauth2/authorization/{provider}
+클라이언트 → /login/oauth2/authorization/{provider}
     → OAuth2 공급자 인증
     → /login/oauth2/code/{provider} (콜백)
     → CustomOAuth2UserService (회원 조회/생성)
@@ -315,25 +323,22 @@ public ResponseEntity<?> getMyInfo(@Authenticated Long memberId) { ... }
 ### JWT 토큰
 
 - Access Token / Refresh Token 이중 구조
-- 갱신: `POST /token/reissue`
+- 갱신: `POST /token/refresh`
 - 설정값(`jwt.secretKey`)은 Cloud Config에서 관리
 
 ### 역할(Role) 계층
 
-권한은 수직적 계층 구조입니다. 상위 역할은 하위 역할의 모든 권한을 포함합니다.
+권한은 계층 구조이며, 상위 역할은 화살표로 이어진 하위 역할의 권한을 모두 포함합니다. (`DefaultRoleHierarchy`)
 
 ```
-ADMIN
-  └── CHIEF (회장)
-        └── VICE_CHIEF (부회장)
-              └── EXECUTIVES (회장단)
-                    └── SECRETARY (총무)
-                          └── BASIC (활동 일반회원)
-                                └── DEACTIVATED (비활동/졸업생)
-                                      └── NOT_APPROVED (승인 대기)
-                                            └── SIGNING_UP (가입 진행 중)
-                                                  └── ANONYMOUS (미로그인/익명)
+ADMIN → CHIEF → VICE_CHIEF ─┬→ EXECUTIVES ─┬→ BASIC → DEACTIVATED → NOT_APPROVED → ANONYMOUS
+                            └→ SECRETARY  ─┘
+
+SIGNING_UP → ANONYMOUS
 ```
+
+- `EXECUTIVES`와 `SECRETARY`는 서로를 포함하지 않습니다. 둘 다 접근해야 하는 API는 `hasAnyRole(SECRETARY, EXECUTIVES)`로 지정합니다.
+- `SIGNING_UP`은 다른 역할에 포함되지 않습니다. 따라서 이미 가입한 회원은 `SIGNING_UP` 전용 API에 접근할 수 없습니다.
 
 | 역할 | 설명    |
 |------|-------|
@@ -354,12 +359,22 @@ ADMIN
 
 | 엔드포인트 | 최소 권한 |
 |-----------|-----------|
-| `GET /policy/**`, `/club/histories`, `/signUp/schedule` 등 | 인증 불필요 |
-| `/signUp/**` | `SIGNING_UP` |
+| `GET /policy/**`, `/club/histories`, `/signUp/schedule`, `/events`, `/events/{id}` 등 | 인증 불필요 |
+| `POST /events`, `PUT`·`DELETE /events/{id}` | `SECRETARY` 또는 `EXECUTIVES` |
+| `/signUp/**` | `SIGNING_UP` (`/signUp/check`는 `ANONYMOUS`) |
 | `/budget/**` | `DEACTIVATED` |
-| `/members/**`, `/member/**` | `SECRETARY` 또는 `EXECUTIVES` |
+| `/members/**`, `/member/**` | `SECRETARY` 또는 `EXECUTIVES` (아래 예외 제외) |
+| `/member/chief`, `/members/executive` | 인증 불필요 |
+| `/members/hof` | `DEACTIVATED` |
+| `/members/approved/role` | `SECRETARY` (`EXECUTIVES` 불가) |
+| `/members/approved/type` | `CHIEF` 또는 `VICE_CHIEF` |
+| `/myInfo/requests`, `/myInfo/request/**` | `CHIEF` 또는 `VICE_CHIEF` |
+| `/club/history/**` (`GET` 제외) | `EXECUTIVES` |
+| `/scholarship/history/**` | `SECRETARY` (`EXECUTIVES` 불가) |
 | `PUT /signUp/schedule`, `PUT /policy/**` | `CHIEF` 또는 `VICE_CHIEF` |
-| 그 외 대부분 | `ANONYMOUS` (로그인 필요) |
+| 그 외 | `ANONYMOUS` (비로그인 요청도 통과) |
+
+> 비로그인 요청에도 `ANONYMOUS` 권한이 부여됩니다. 새 API에 로그인이 필요하면 `WebSecurityConfig`에 규칙을 추가하거나 `@PreAuthorize`를 지정해야 합니다. 게시판 API는 `@PreAuthorize`와 `MenuType`의 메뉴별 권한으로 제어합니다.
 
 ### 회원 유형(MemberType)
 
@@ -471,7 +486,6 @@ API 컨텍스트 경로: `/api` (예: `https://www.inhabas.com/api/...`)
 Gradle annotationProcessor로 Q클래스가 생성됩니다. 오류 발생 시:
 
 ```bash
-./gradlew :resource-server:cleanGeneratedDir
 ./gradlew clean build
 ```
 
@@ -488,7 +502,8 @@ IntelliJ에서는 `Build > Rebuild Project`를 실행하세요.
 4. Service 인터페이스 + Impl 작성 (`usecase/`)
 5. Controller 작성 (`web/` 하위)
 6. `WebSecurityConfig`에 권한 규칙 추가 (필요 시)
-7. 테스트 작성 후 `spotlessApply`
+7. 테이블을 추가하거나 변경하면 운영 DB에 적용할 SQL을 `docs/back-end/`에 작성 (예: [calendar.sql](docs/back-end/calendar.sql))
+8. 테스트 작성 후 `spotlessApply`
 
 
 ---
@@ -499,4 +514,5 @@ IntelliJ에서는 `Build > Rebuild Project`를 실행하세요.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — 브랜치/PR 제출 방법
 - [COMMITER-INSTRUCTION.md](COMMITER-INSTRUCTION.md) — PR Merge 절차
 - [STYLE-CONVENTION.md](STYLE-CONVENTION.md) — 코드 스타일 가이드
+- [행사 캘린더](docs/back-end/calendar.md) — 행사 API 명세, 테이블 SQL
 - [Notion 개발 문서](https://sparkly-lunge-241.notion.site/IBAS-049505480e5f4bebbb01bfc9b1e9c3c0) — 상세 비즈니스 로직 문서
