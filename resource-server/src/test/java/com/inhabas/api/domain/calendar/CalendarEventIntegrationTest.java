@@ -221,6 +221,8 @@ class CalendarEventIntegrationTest {
         .andExpect(jsonPath("$[0].name").value("today"));
     mvc.perform(get("/events/{id}", event.getId()))
         .andExpect(status().isOk())
+        .andExpect(jsonPath("$.name").value("today"))
+        .andExpect(jsonPath("$.category").value("STUDY"))
         .andExpect(jsonPath("$.startsAt").exists())
         .andExpect(jsonPath("$.location").value("Room A"))
         .andExpect(jsonPath("$.description").value("Bring a laptop"));
