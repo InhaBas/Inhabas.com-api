@@ -428,7 +428,6 @@ SIGNING_UP → ANONYMOUS
 
 테스트에서 로그인 회원 시뮬레이션:
 - `@WithMockJwtAuthenticationToken`: JWT 기반 인증 모킹
-- `@WithMockCustomOAuth2Account`: OAuth2 기반 인증 모킹
 
 ### 테스트 데이터베이스
 

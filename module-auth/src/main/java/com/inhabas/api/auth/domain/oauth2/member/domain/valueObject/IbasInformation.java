@@ -1,7 +1,6 @@
 package com.inhabas.api.auth.domain.oauth2.member.domain.valueObject;
 
 import java.time.LocalDateTime;
-import java.util.Objects;
 
 import jakarta.persistence.*;
 
@@ -55,10 +54,6 @@ public class IbasInformation {
         && getDateJoined().equals(that.getDateJoined())
         && getIntroduce().equals(that.getIntroduce())
         && getIsHOF() == (that.getIsHOF());
-  }
-
-  public boolean isCompleteToSignUp() {
-    return Objects.nonNull(this.dateJoined);
   }
 
   public void finishSignUp() {
