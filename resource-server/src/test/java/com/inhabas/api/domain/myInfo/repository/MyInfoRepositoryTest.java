@@ -18,7 +18,10 @@ import com.inhabas.api.domain.budget.domain.BudgetSupportApplication;
 import com.inhabas.api.domain.budget.repository.BudgetApplicationRepository;
 import com.inhabas.api.domain.comment.domain.Comment;
 import com.inhabas.api.domain.comment.repository.CommentRepository;
+import com.inhabas.api.domain.contest.domain.ContestBoard;
+import com.inhabas.api.domain.contest.domain.ContestBoardExampleFixture;
 import com.inhabas.api.domain.menu.domain.Menu;
+import com.inhabas.api.domain.menu.domain.MenuExampleFixture;
 import com.inhabas.api.domain.menu.domain.MenuGroup;
 import com.inhabas.api.domain.menu.domain.valueObject.MenuType;
 import com.inhabas.api.domain.myInfo.dto.MyBoardDto;
@@ -125,6 +128,29 @@ public class MyInfoRepositoryTest {
     // 이 부분은 실제 내용으로 교체 필요
     assertThat(myComments.get(0).getContent()).isEqualTo("내가 쓴 댓글");
     assertThat(myComments.get(1).getContent()).isEqualTo("내가 쓴 대댓글");
+  }
+
+  @DisplayName("API 가 제거된 공모전 게시글의 댓글도 내 정보에서 조회한다.")
+  @Transactional
+  @Test
+  public void findCommentsOnContestBoard() {
+    MenuGroup contestMenuGroup = em.persist(new MenuGroup("공모전"));
+    Menu contestMenu = em.persist(MenuExampleFixture.getContestMenu(contestMenuGroup));
+    ContestBoard contestBoard =
+        em.persist(
+            ContestBoardExampleFixture.getBoard1(contestMenu, null)
+                .writtenBy(writer, ContestBoard.class));
+    em.persist(
+        Comment.builder().content("공모전 댓글").writer(writer).parentBoard(contestBoard).build());
+    em.flush();
+    em.clear();
+
+    List<MyCommentDto> myComments = myInfoRepository.findAllCommentsByMemberId(writer.getId());
+
+    assertThat(myComments)
+        .filteredOn(comment -> comment.getMenuType() == MenuType.CONTEST)
+        .extracting(MyCommentDto::getContent)
+        .containsExactly("공모전 댓글");
   }
 
   @DisplayName("내가 작성한 예산지원신청 목록을 내 정보에서 조회한다.")

@@ -65,8 +65,6 @@ public class WebSecurityConfig {
 
   private static final String[] AUTH_WHITELIST_PROJECT_BOARD = {"/project/count"};
 
-  private static final String[] AUTH_WHITELIST_CONTEST_BOARD = {"/contest/count"};
-
   @Configuration
   @EnableMethodSecurity(jsr250Enabled = true)
   @EnableWebSecurity
@@ -149,8 +147,6 @@ public class WebSecurityConfig {
                       .permitAll()
                       .requestMatchers(HttpMethod.GET, AUTH_WHITELIST_PROJECT_BOARD)
                       .permitAll()
-                      .requestMatchers(HttpMethod.GET, AUTH_WHITELIST_CONTEST_BOARD)
-                      .permitAll()
                       .requestMatchers(AUTH_WHITELIST_SWAGGER)
                       .permitAll()
                       .requestMatchers(AUTH_WHITELIST_STATIC)
@@ -178,14 +174,6 @@ public class WebSecurityConfig {
                           "/budget/histories",
                           "/budget/application/**",
                           "/budget/applications")
-                      .hasRole(DEACTIVATED.toString())
-                      // 강의
-                      .requestMatchers(
-                          "/lecture/*/status",
-                          "/lecture/*/students/status",
-                          "/lecture/*/student/*/status")
-                      .hasRole(EXECUTIVES.toString())
-                      .requestMatchers("/lecture/**")
                       .hasRole(DEACTIVATED.toString())
                       // 회원가입 일정 수정
                       .requestMatchers(HttpMethod.PUT, "/signUp/schedule")

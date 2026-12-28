@@ -2,11 +2,7 @@ package com.inhabas.api.domain.normalBoard.domain;
 
 public enum NormalBoardType {
   NOTICE("notice", 4),
-  FREE("free", 5),
-  QUESTION("question", 6),
-  SUGGEST("suggest", 7),
-  STORAGE("storage", 8),
-  EXECUTIVE("executive", 9);
+  STORAGE("storage", 8);
 
   private final String boardType;
   private final int menuId;

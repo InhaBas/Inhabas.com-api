@@ -1,7 +1,6 @@
 package com.inhabas.api.domain.normalBoard.usecase;
 
 import static com.inhabas.api.domain.board.domain.PinOption.*;
-import static com.inhabas.api.domain.normalBoard.domain.NormalBoardType.EXECUTIVE;
 import static com.inhabas.api.domain.normalBoard.domain.NormalBoardType.NOTICE;
 
 import java.time.LocalDateTime;
@@ -41,8 +40,7 @@ public class NormalBoardServiceImpl implements NormalBoardService {
   private final MemberRepository memberRepository;
   private final BoardFileRepository boardFileRepository;
 
-  private static final Set<NormalBoardType> hasPinnedBoardTypeSet =
-      new HashSet<>(Arrays.asList(NOTICE, EXECUTIVE));
+  private static final Set<NormalBoardType> hasPinnedBoardTypeSet = Set.of(NOTICE);
   private static final LocalDateTime PERMANENT_DATE = LocalDateTime.of(2200, 1, 1, 0, 0, 0);
   private static final Integer TEMPORARY_DAYS = 14;
 
@@ -50,7 +48,7 @@ public class NormalBoardServiceImpl implements NormalBoardService {
   @Transactional(readOnly = true)
   public List<NormalBoardDto> getPinned(NormalBoardType boardType) {
     List<NormalBoardDto> normalBoardList = new ArrayList<>();
-    if (boardType.equals(NOTICE) || boardType.equals(EXECUTIVE)) {
+    if (hasPinned(boardType)) {
       normalBoardList = normalBoardRepository.findAllByTypeAndIsPinned(boardType);
     }
     return normalBoardList;

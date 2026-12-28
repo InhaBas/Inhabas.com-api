@@ -116,16 +116,6 @@ public class SwaggerConfig {
   }
 
   @Bean
-  public GroupedOpenApi getContestApi() {
-
-    return GroupedOpenApi.builder()
-        .group("공모전 게시판 관련")
-        .pathsToMatch(
-            "/contest/**", "/**/**/**/comment/**", "/**/**/**/comments", "/file/upload/**")
-        .build();
-  }
-
-  @Bean
   public GroupedOpenApi getScholarshipApi() {
 
     return GroupedOpenApi.builder()

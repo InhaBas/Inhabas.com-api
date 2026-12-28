@@ -10,6 +10,9 @@ import com.inhabas.api.auth.domain.oauth2.member.domain.valueObject.Role;
 
 @Getter
 public enum MenuType {
+  // MENU.TYPE 컬럼에 문자열로 저장되므로, DB 에 해당 메뉴 행이 남아있는 한 값을 지우면 안 된다.
+  // (자유/질문/건의/회장단 게시판, 강의, 공모전 등 API 가 제거된 메뉴 포함)
+
   // 관리자에 의해 추가, 삭제 불가능한 메뉴,(메뉴 순서와 이름만 변경가능하다.)
 
   // 동아리 소개

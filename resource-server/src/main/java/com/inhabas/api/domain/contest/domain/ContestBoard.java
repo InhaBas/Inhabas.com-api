@@ -36,6 +36,7 @@ import com.inhabas.api.domain.contest.domain.valueObject.Topic;
 import com.inhabas.api.domain.file.domain.BoardFile;
 import com.inhabas.api.domain.menu.domain.Menu;
 
+/** 공모전 API 는 제거되었지만, 기존 게시글에 달린 댓글을 내 정보에서 조회할 때 BaseBoard 의 하위 타입으로 필요하므로 엔티티는 유지한다. */
 @Entity
 @Table(name = "CONTEST_BOARD")
 @Getter
