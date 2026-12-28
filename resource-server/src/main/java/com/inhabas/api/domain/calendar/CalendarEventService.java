@@ -46,6 +46,8 @@ public class CalendarEventService {
   public Detail detail(Long id) {
     CalendarEvent event = findEvent(id);
     return new Detail(
+        event.getName(),
+        event.getCategory(),
         event.getStartsAt(),
         event.getEndsAt(),
         event.isAllDay(),
@@ -54,6 +56,8 @@ public class CalendarEventService {
   }
 
   public record Detail(
+      String name,
+      EventCategory category,
       @JsonFormat(shape = JsonFormat.Shape.STRING) LocalDateTime startsAt,
       @JsonFormat(shape = JsonFormat.Shape.STRING) LocalDateTime endsAt,
       boolean allDay,
