@@ -6,7 +6,6 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.times;
 
-import java.util.ArrayList;
 import java.util.Optional;
 
 import org.springframework.test.util.ReflectionTestUtils;
@@ -34,18 +33,6 @@ public class MenuServiceTest {
 
   @Mock MenuRepository menuRepository;
 
-  @DisplayName("모든 메뉴 정보를 잘 들고오는지 테스트")
-  @Test
-  public void getAllMenuInfoTest() {
-
-    given(menuRepository.findAllMenuByMenuGroup()).willReturn(new ArrayList<>());
-
-    // when
-    menuService.getAllMenuInfo();
-
-    then(menuRepository).should(times(1)).findAllMenuByMenuGroup();
-  }
-
   @DisplayName("한 메뉴에 대한 정보를 잘 들고오는지 테스트")
   @Test
   public void getMenuInfoByIdTest() {
@@ -60,7 +47,9 @@ public class MenuServiceTest {
 
     // then
     then(menuRepository).should(times(1)).findById(any(MenuId.class));
-    assertThat(returnedMenuDto).usingRecursiveComparison().isEqualTo(MenuDto.convert(existMenu));
+    assertThat(returnedMenuDto)
+        .usingRecursiveComparison()
+        .isEqualTo(new MenuDto(new MenuId(1), 1, "자유게시판", MenuType.LIST, "자유로운 게시판 입니다."));
   }
 
   @DisplayName("존재하지 않는 메뉴를 찾으려고 하면 NotFoundException")

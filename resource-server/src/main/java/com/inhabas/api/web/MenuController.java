@@ -1,7 +1,5 @@
 package com.inhabas.api.web;
 
-import java.util.List;
-
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
@@ -11,14 +9,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.inhabas.api.domain.menu.domain.valueObject.MenuId;
 import com.inhabas.api.domain.menu.dto.MenuDto;
-import com.inhabas.api.domain.menu.dto.MenuGroupDto;
 import com.inhabas.api.domain.menu.usecase.MenuService;
 import com.inhabas.api.global.swagger.Response200And404;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
-import io.swagger.v3.oas.annotations.media.*;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -28,24 +24,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class MenuController {
 
   private final MenuService menuService;
-
-  @GetMapping("/menus")
-  @SecurityRequirements(value = {})
-  @Operation(summary = "모든 메뉴 정보를 가져온다.")
-  @ApiResponse(
-      responseCode = "200",
-      content =
-          @Content(
-              array = @ArraySchema(schema = @Schema(implementation = MenuGroupDto.class)),
-              examples =
-                  @ExampleObject(
-                      value =
-                          "{\"id\": 1, \"groupName\": \"IBAS\", \"menuList\": [{\"menuId\": 1, \"priority\": 1, \"name\": \"동아리 소개\", \"type\": \"INTRODUCE\", \"description\": \"동아리 소개 메뉴입니다.\"}]}")))
-  public ResponseEntity<List<MenuGroupDto>> getTotalMenuInfo() {
-    List<MenuGroupDto> allMenuInfo = menuService.getAllMenuInfo();
-
-    return ResponseEntity.ok(allMenuInfo);
-  }
 
   @GetMapping("/menu/{menuId}")
   @Operation(summary = "id 에 해당하는 메뉴 정보를 가져온다.")

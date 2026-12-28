@@ -5,18 +5,14 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.times;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
-import java.util.List;
 
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import com.inhabas.api.domain.menu.domain.valueObject.MenuId;
 import com.inhabas.api.domain.menu.domain.valueObject.MenuType;
 import com.inhabas.api.domain.menu.dto.MenuDto;
-import com.inhabas.api.domain.menu.dto.MenuGroupDto;
 import com.inhabas.api.domain.menu.usecase.MenuService;
 import com.inhabas.testAnnotation.NoSecureWebMvcTest;
 import com.inhabas.testSupport.ControllerTestSupport;
@@ -28,29 +24,6 @@ import org.junit.jupiter.api.Test;
 public class MenuControllerTest extends ControllerTestSupport {
 
   @MockitoBean private MenuService menuService;
-
-  @DisplayName("모든 메뉴 정보를 조회한다.")
-  @Test
-  public void getTotalMenuInfoTest() throws Exception {
-    given(menuService.getAllMenuInfo())
-        .willReturn(
-            List.of(
-                new MenuGroupDto(
-                    1,
-                    "IBAS",
-                    List.of(new MenuDto(new MenuId(6), 1, "동아리 소개", MenuType.INTRODUCE, "")))));
-
-    mvc.perform(get("/menus"))
-        .andDo(print())
-        .andExpect(status().isOk())
-        .andExpect(
-            content()
-                .string(
-                    "[{\"id\":1,\"groupName\":\"IBAS\",\"menuList\":[{\"menuId\":6,\"priority\":1,\"name\":\"동아리 소개\",\"type\":\"INTRODUCE\",\"description\":\"\"}]}]"))
-        .andReturn();
-
-    then(menuService).should(times(1)).getAllMenuInfo();
-  }
 
   @DisplayName("단일 메뉴 정보를 조회한다.")
   @Test

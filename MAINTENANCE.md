@@ -277,7 +277,7 @@ networks:
 | `signUpSchedule` | `SignUpScheduleController` | 가입 신청 기간 설정 |
 | `calendar` | `CalendarEventController` | 행사 캘린더 ([상세 문서](docs/back-end/calendar.md)) |
 | `club` | `ClubActivityController`, `ClubHistoryController` | 동아리 활동, 연혁 |
-| `menu` | `MenuController` | 메뉴 목록 |
+| `menu` | `MenuController` | 메뉴 단건 조회 (페이지 제목·설명) |
 | `policy` | `PolicyTermController` | 동아리 정책 문서 |
 | `file` | `FileController` | 게시판 첨부파일 업로드 |
 

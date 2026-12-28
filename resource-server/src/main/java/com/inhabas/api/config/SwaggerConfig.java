@@ -64,7 +64,7 @@ public class SwaggerConfig {
 
     return GroupedOpenApi.builder()
         .group("기본")
-        .pathsToMatch("/policy/**", "/menu/**", "/menus/**", "/member/chief")
+        .pathsToMatch("/policy/**", "/menu/**", "/member/chief")
         .build();
   }
 
