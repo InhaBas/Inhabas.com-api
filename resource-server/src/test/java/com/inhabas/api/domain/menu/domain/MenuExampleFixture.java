@@ -20,10 +20,6 @@ public class MenuExampleFixture {
     return new Menu(menuGroup, 1, MenuType.ALPHA, "알파 테스터", "알파테스터 설명");
   }
 
-  public static Menu getContestMenu(MenuGroup menuGroup) {
-    return new Menu(menuGroup, 1, MenuType.CONTEST, "공모전 게시판", "공모전 게시판 설명");
-  }
-
   public static Menu getScholarshipMenu(MenuGroup menuGroup) {
     return new Menu(menuGroup, 1, MenuType.SPONSOR, "후원 내용", "후원 내용 설명");
   }

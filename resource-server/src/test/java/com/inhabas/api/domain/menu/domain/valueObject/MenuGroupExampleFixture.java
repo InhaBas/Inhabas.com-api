@@ -20,10 +20,6 @@ public class MenuGroupExampleFixture {
     return new MenuGroup("회계 내역");
   }
 
-  public static MenuGroup getContestMenuGroup() {
-    return new MenuGroup("공모전");
-  }
-
   public static MenuGroup getScholarshipMenuGroup() {
     return new MenuGroup("장학회");
   }

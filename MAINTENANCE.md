@@ -87,7 +87,6 @@ com.inhabas.api/
 │   ├── budget/         ← 회계 내역, 예산지원 신청
 │   ├── club/           ← 동아리 활동, 연혁
 │   ├── comment/        ← 댓글, 대댓글
-│   ├── contest/        ← 공모전 게시글 엔티티 (API 제거됨, 기존 데이터 조회용)
 │   ├── file/           ← 첨부파일
 │   ├── member/         ← 회원 관리 서비스
 │   ├── menu/           ← 메뉴 구조
