@@ -1,7 +1,5 @@
 package com.inhabas.api.domain.menu.usecase;
 
-import java.util.List;
-
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
@@ -11,7 +9,6 @@ import com.inhabas.api.auth.domain.error.businessException.NotFoundException;
 import com.inhabas.api.domain.menu.domain.Menu;
 import com.inhabas.api.domain.menu.domain.valueObject.MenuId;
 import com.inhabas.api.domain.menu.dto.MenuDto;
-import com.inhabas.api.domain.menu.dto.MenuGroupDto;
 import com.inhabas.api.domain.menu.repository.MenuRepository;
 
 @Service
@@ -19,12 +16,6 @@ import com.inhabas.api.domain.menu.repository.MenuRepository;
 public class MenuServiceImpl implements MenuService {
 
   private final MenuRepository menuRepository;
-
-  @Override
-  @Transactional(readOnly = true)
-  public List<MenuGroupDto> getAllMenuInfo() {
-    return menuRepository.findAllMenuByMenuGroup();
-  }
 
   @Override
   @Transactional(readOnly = true)
