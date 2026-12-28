@@ -473,6 +473,7 @@ datasource:
 
 ## 12. API 문서
 
+- **API 명세서**: [docs/back-end](docs/back-end/README.md)
 - **Swagger UI**: `/swagger-ui/index.html`
 
 API 컨텍스트 경로: `/api` (예: `https://www.inhabas.com/api/...`)
@@ -502,8 +503,9 @@ IntelliJ에서는 `Build > Rebuild Project`를 실행하세요.
 4. Service 인터페이스 + Impl 작성 (`usecase/`)
 5. Controller 작성 (`web/` 하위)
 6. `WebSecurityConfig`에 권한 규칙 추가 (필요 시)
-7. 테이블을 추가하거나 변경하면 운영 DB에 적용할 SQL을 `docs/back-end/`에 작성 (예: [calendar.sql](docs/back-end/calendar.sql))
-8. 테스트 작성 후 `spotlessApply`
+7. 테이블을 추가하거나 변경하면 운영 DB에 적용할 SQL을 함께 작성
+8. API를 추가하거나 변경하면 [API 명세서](docs/back-end/README.md) 수정
+9. 테스트 작성 후 `spotlessApply`
 
 
 ---
@@ -514,5 +516,5 @@ IntelliJ에서는 `Build > Rebuild Project`를 실행하세요.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — 브랜치/PR 제출 방법
 - [COMMITER-INSTRUCTION.md](COMMITER-INSTRUCTION.md) — PR Merge 절차
 - [STYLE-CONVENTION.md](STYLE-CONVENTION.md) — 코드 스타일 가이드
-- [행사 캘린더](docs/back-end/calendar.md) — 행사 API 명세, 테이블 SQL
+- [API 명세서](docs/back-end/README.md) — 도메인별 API 명세
 - [Notion 개발 문서](https://sparkly-lunge-241.notion.site/IBAS-049505480e5f4bebbb01bfc9b1e9c3c0) — 상세 비즈니스 로직 문서
