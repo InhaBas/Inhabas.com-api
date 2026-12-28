@@ -33,6 +33,8 @@ import com.inhabas.testSupport.ControllerTestSupport;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @NoSecureWebMvcTest(NormalBoardController.class)
 public class NormalBoardControllerTest extends ControllerTestSupport {
@@ -335,5 +337,12 @@ public class NormalBoardControllerTest extends ControllerTestSupport {
 
     // then
     assertThat(response).contains(NOT_FOUND.getMessage());
+  }
+
+  @DisplayName("제거된 게시판(자유, 질문, 건의, 회장단) 목록 조회는 400")
+  @ParameterizedTest
+  @ValueSource(strings = {"free", "question", "suggest", "executive"})
+  void getBoardList_Removed_Board_Type(String boardType) throws Exception {
+    mvc.perform(get("/board/" + boardType)).andExpect(status().isBadRequest());
   }
 }

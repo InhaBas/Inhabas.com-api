@@ -87,13 +87,12 @@ com.inhabas.api/
 │   ├── budget/         ← 회계 내역, 예산지원 신청
 │   ├── club/           ← 동아리 활동, 연혁
 │   ├── comment/        ← 댓글, 대댓글
-│   ├── contest/        ← 공모전 게시판
+│   ├── contest/        ← 공모전 게시글 엔티티 (API 제거됨, 기존 데이터 조회용)
 │   ├── file/           ← 첨부파일
-│   ├── lecture/        ← 강의/스터디
 │   ├── member/         ← 회원 관리 서비스
 │   ├── menu/           ← 메뉴 구조
 │   ├── myInfo/         ← 내 정보 / 이름 변경 요청
-│   ├── normalBoard/    ← 일반 게시판 (공지, 자유, 안내 등)
+│   ├── normalBoard/    ← 일반 게시판 (공지사항, 공개 자료실)
 │   ├── policy/         ← 동아리 정책 문서
 │   ├── project/        ← 프로젝트 게시판
 │   ├── questionnaire/  ← 가입 지원서 질문
@@ -260,16 +259,14 @@ networks:
 
 | 도메인 | Controller | 설명 |
 |--------|-----------|------|
-| `normalBoard` | `NormalBoardController` | 공지, 자유게시판 등 일반 게시판 |
+| `normalBoard` | `NormalBoardController` | 공지사항, 공개 자료실 |
 | `projectBoard` | `ProjectBoardController` | 프로젝트 소개 게시판 |
-| `contestBoard` | `ContestBoardController` | 공모전 게시판 |
 | `scholarship` | `ScholarshipController` | 장학회 게시판 |
 | `scholarshipHistory` | `ScholarshipHistoryController` | 장학회 연혁 |
 | `comment` | `CommentController` | 댓글/대댓글 |
 | `member` | `MemberController` | 회원 관리 (승인, 역할 변경) |
 | `myInfo` | `MyInfoController` | 내 정보 조회/수정, 이름 변경 요청 |
 | `budget` | `BudgetHistoryController`, `BudgetApplicationController` | 회계 내역, 예산지원 신청 |
-| `lecture` | `LectureController` | 강의/스터디 |
 | `signUp` | `SignUpController` | 회원가입 프로세스 |
 | `signUpSchedule` | `SignUpScheduleController` | 가입 신청 기간 설정 |
 | `club` | `ClubActivityController`, `ClubHistoryController` | 동아리 활동, 연혁 |
@@ -360,7 +357,7 @@ ADMIN
 |-----------|-----------|
 | `GET /policy/**`, `/club/histories`, `/signUp/schedule` 등 | 인증 불필요 |
 | `/signUp/**` | `SIGNING_UP` |
-| `/lecture/**`, `/budget/**` | `DEACTIVATED` |
+| `/budget/**` | `DEACTIVATED` |
 | `/members/**`, `/member/**` | `SECRETARY` 또는 `EXECUTIVES` |
 | `PUT /signUp/schedule`, `PUT /policy/**` | `CHIEF` 또는 `VICE_CHIEF` |
 | 그 외 대부분 | `ANONYMOUS` (로그인 필요) |
